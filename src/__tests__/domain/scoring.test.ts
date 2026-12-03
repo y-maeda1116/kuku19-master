@@ -1,6 +1,6 @@
 // src/__tests__/domain/scoring.test.ts
 import { describe, it, expect } from 'vitest'
-import { INITIAL_SCORE, MAX_RECENT, recordAnswer, accuracy } from '../../domain/scoring'
+import { INITIAL_SCORE, MAX_RECENT, recordAnswer, accuracy, isScoreState } from '../../domain/scoring'
 
 describe('scoring domain', () => {
   it('INITIAL_SCORE は空のスコア', () => {
@@ -55,4 +55,18 @@ describe('scoring domain', () => {
     expect(before.recent).toEqual([])
     expect(after.recent).not.toBe(before.recent)
   })
+})
+
+describe('isScoreState', () => {
+  it('正しい形を受理する', () => {
+    expect(isScoreState({ recent: [true, false], combo: 0, bestCombo: 3 })).toBe(true)
+    expect(isScoreState(INITIAL_SCORE)).toBe(true)
+  })
+
+  it.each([null, undefined, 'x', 1, [], {}, { recent: 1, combo: 0, bestCombo: 0 }])(
+    '不正な値 %j を拒否する',
+    (v) => {
+      expect(isScoreState(v)).toBe(false)
+    },
+  )
 })

@@ -25,3 +25,17 @@ export const accuracy = (state: ScoreState): number => {
   const correct = state.recent.filter(Boolean).length
   return Math.round((correct / state.recent.length) * 100)
 }
+
+const isNonNegativeInteger = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0
+
+export const isScoreState = (value: unknown): value is ScoreState => {
+  if (typeof value !== 'object' || value === null) return false
+  const v = value as Record<string, unknown>
+  return (
+    Array.isArray(v.recent) &&
+    v.recent.every((r) => typeof r === 'boolean') &&
+    isNonNegativeInteger(v.combo) &&
+    isNonNegativeInteger(v.bestCombo)
+  )
+}

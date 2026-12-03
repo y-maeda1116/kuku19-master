@@ -6,9 +6,10 @@ import { NavBar } from './components/layout/NavBar'
 import { TopMenu } from './components/layout/TopMenu'
 import { QuizView } from './components/quiz/QuizView'
 import { TableView } from './components/table/TableView'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { useScore } from './hooks/useScore'
 
-export default function App() {
+function AppContent() {
   const [view, setView] = useState<View>('home')
   const { score, record } = useScore()
 
@@ -24,5 +25,13 @@ export default function App() {
       </main>
       <NavBar view={view} onChange={navigate} />
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
   )
 }
