@@ -20,3 +20,15 @@ describe('MultiplicationTable', () => {
     expect(screen.getByText('インド式（縦・交差法）')).toBeInTheDocument()
   })
 })
+
+describe('MultiplicationTable: 苦手度の色付け', () => {
+  it('stats に応じて data-weakness が付き、a×b と b×a の両方に反映される', () => {
+    const stats = { '12x13': { correct: 0, wrong: 2 }, '11x11': { correct: 3, wrong: 0 } }
+    render(<MultiplicationTable stats={stats} />)
+    const cells156 = screen.getAllByText('156')
+    expect(cells156).toHaveLength(2)
+    for (const c of cells156) expect(c).toHaveAttribute('data-weakness', 'weak')
+    expect(screen.getByText('121')).toHaveAttribute('data-weakness', 'good')
+    expect(screen.getByText('361')).toHaveAttribute('data-weakness', 'none')
+  })
+})

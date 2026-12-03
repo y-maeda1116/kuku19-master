@@ -1,7 +1,7 @@
 // src/__tests__/hooks/useQuiz.test.ts
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useQuiz } from '../../hooks/useQuiz'
+import { useQuiz, AUTO_ADVANCE_MS } from '../../hooks/useQuiz'
 
 describe('useQuiz', () => {
   it('初期状態は answering で問題を持つ', () => {
@@ -49,7 +49,7 @@ describe('useQuiz', () => {
     const ans = String(result.current.problem.answer)
     for (const d of ans) act(() => result.current.inputDigit(d))
     act(() => result.current.submit())
-    expect(onJudged).toHaveBeenCalledWith(true)
+    expect(onJudged).toHaveBeenCalledWith(true, expect.objectContaining({ a: expect.any(Number), b: expect.any(Number) }))
   })
 
   it('空入力では送信できない', () => {
@@ -71,5 +71,48 @@ describe('useQuiz', () => {
     expect(result.current.phase).toBe('answering')
     expect(result.current.userAnswer).toBe('')
     expect(result.current.isCorrect).toBeNull()
+  })
+
+  describe('正解時の自動送り', () => {
+    afterEach(() => vi.useRealTimers())
+
+    const answerWith = (result: { current: ReturnType<typeof useQuiz> }, value: string) => {
+      for (const d of value) act(() => result.current.inputDigit(d))
+      act(() => result.current.submit())
+    }
+
+    it('正解すると待ち時間のあとに自動で次の問題へ進む', () => {
+      vi.useFakeTimers()
+      const { result } = renderHook(() => useQuiz())
+      const first = result.current.problem
+      answerWith(result, String(first.answer))
+      expect(result.current.phase).toBe('revealed')
+      act(() => {
+        vi.advanceTimersByTime(AUTO_ADVANCE_MS)
+      })
+      expect(result.current.phase).toBe('answering')
+      expect(result.current.userAnswer).toBe('')
+    })
+
+    it('不正解のときは自動では進まない', () => {
+      vi.useFakeTimers()
+      const { result } = renderHook(() => useQuiz())
+      answerWith(result, String(result.current.problem.answer + 1))
+      act(() => {
+        vi.advanceTimersByTime(AUTO_ADVANCE_MS * 5)
+      })
+      expect(result.current.phase).toBe('revealed')
+    })
+
+    it('次の問題は直前と同じ式にならない', () => {
+      for (let i = 0; i < 30; i++) {
+        const { result } = renderHook(() => useQuiz())
+        const prev = result.current.problem
+        act(() => result.current.next())
+        const cur = result.current.problem
+        const key = (p: { a: number; b: number }) => [p.a, p.b].sort().join('x')
+        expect(key(cur)).not.toBe(key(prev))
+      }
+    })
   })
 })
