@@ -1,10 +1,10 @@
 // src/components/ErrorBoundary.tsx
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react'
 
 const STORAGE_PREFIX = 'kuku19:'
 
 type Props = { children: ReactNode }
-type State = { hasError: boolean }
+type State = { hasError: boolean; resetKey: number }
 
 export const clearAppStorage = (): void => {
   try {
@@ -20,9 +20,9 @@ export const clearAppStorage = (): void => {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false }
+  state: State = { hasError: false, resetKey: 0 }
 
-  static getDerivedStateFromError(): State {
+  static getDerivedStateFromError(): Pick<State, 'hasError'> {
     return { hasError: true }
   }
 
@@ -32,11 +32,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleReset = () => {
     clearAppStorage()
-    this.setState({ hasError: false })
+    // key を変えて子ツリーを再マウントし、useLocalStorage の初期化を消去後のストレージに対してやり直す
+    this.setState((prev) => ({ hasError: false, resetKey: prev.resetKey + 1 }))
   }
 
   render() {
-    if (!this.state.hasError) return this.props.children
+    if (!this.state.hasError) {
+      return <Fragment key={this.state.resetKey}>{this.props.children}</Fragment>
+    }
     return (
       <div role="alert" className="mx-auto flex max-w-md flex-col gap-4 p-6 text-center">
         <p className="text-lg font-bold text-slate-800">表示中に問題が起きました</p>
