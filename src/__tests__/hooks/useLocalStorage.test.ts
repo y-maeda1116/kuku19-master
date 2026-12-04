@@ -36,3 +36,21 @@ describe('useLocalStorage', () => {
     expect(result.current[0]).toBe('fallback')
   })
 })
+
+describe('useLocalStorage（バリデータ付き）', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  const isNumber = (v: unknown): v is number => typeof v === 'number'
+
+  it('検証を通る値は読み込む', () => {
+    window.localStorage.setItem('k', '42')
+    const { result } = renderHook(() => useLocalStorage('k', 0, isNumber))
+    expect(result.current[0]).toBe(42)
+  })
+
+  it('JSONとして有効でも形が違う値は初期値に戻す', () => {
+    window.localStorage.setItem('k', JSON.stringify({ a: 1 }))
+    const { result } = renderHook(() => useLocalStorage('k', 7, isNumber))
+    expect(result.current[0]).toBe(7)
+  })
+})

@@ -4,11 +4,15 @@ import { useCallback, useEffect, useState } from 'react'
 export const useLocalStorage = <T>(
   key: string,
   initialValue: T,
+  validate?: (value: unknown) => value is T,
 ): readonly [T, (value: T | ((prev: T) => T)) => void] => {
   const [stored, setStored] = useState<T>(() => {
     try {
       const item = window.localStorage.getItem(key)
-      return item !== null ? (JSON.parse(item) as T) : initialValue
+      if (item === null) return initialValue
+      const parsed: unknown = JSON.parse(item)
+      if (validate && !validate(parsed)) return initialValue
+      return parsed as T
     } catch {
       return initialValue
     }
