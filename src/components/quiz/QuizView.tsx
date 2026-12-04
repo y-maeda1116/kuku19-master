@@ -1,15 +1,20 @@
 // src/components/quiz/QuizView.tsx
 import { useQuiz } from '../../hooks/useQuiz'
+import type { QuizProblem } from '../../domain/multiplication'
+import type { PairStats } from '../../domain/stats'
 import { ProblemCard } from './ProblemCard'
 import { AnswerInput } from './AnswerInput'
 import { Keypad } from './Keypad'
 import { Feedback } from './Feedback'
 import { Button } from '../ui/Button'
 
-type Props = { onJudged: (isCorrect: boolean) => void }
+type Props = {
+  onJudged: (isCorrect: boolean, problem: QuizProblem) => void
+  stats?: PairStats
+}
 
-export const QuizView = ({ onJudged }: Props) => {
-  const quiz = useQuiz(onJudged)
+export const QuizView = ({ onJudged, stats }: Props) => {
+  const quiz = useQuiz(onJudged, stats)
   const { problem, phase, userAnswer, isCorrect, inputDigit, clearAnswer, setAnswer, submit, next } = quiz
 
   const borderColor =

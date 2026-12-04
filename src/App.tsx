@@ -8,10 +8,21 @@ import { QuizView } from './components/quiz/QuizView'
 import { TableView } from './components/table/TableView'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useScore } from './hooks/useScore'
+import { useStats } from './hooks/useStats'
+import type { QuizProblem } from './domain/multiplication'
 
 function AppContent() {
   const [view, setView] = useState<View>('home')
   const { score, record } = useScore()
+  const { stats, recordPair } = useStats()
+
+  const handleJudged = useCallback(
+    (isCorrect: boolean, problem: QuizProblem) => {
+      record(isCorrect)
+      recordPair(problem.a, problem.b, isCorrect)
+    },
+    [record, recordPair],
+  )
 
   const navigate = useCallback((v: View) => setView(v), [])
 
@@ -20,8 +31,8 @@ function AppContent() {
       <Header score={score} />
       <main className="flex-1 overflow-y-auto">
         {view === 'home' && <TopMenu onNavigate={navigate} />}
-        {view === 'quiz' && <QuizView onJudged={record} />}
-        {view === 'table' && <TableView />}
+        {view === 'quiz' && <QuizView onJudged={handleJudged} stats={stats} />}
+        {view === 'table' && <TableView stats={stats} />}
       </main>
       <NavBar view={view} onChange={navigate} />
     </div>
