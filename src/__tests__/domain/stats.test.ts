@@ -51,4 +51,15 @@ describe('stats domain', () => {
       }),
     ).toEqual({ '12x13': { correct: 2, wrong: 1 } })
   })
+
+  it('sanitizeStats は pairKey の形式でないキーを捨てる', () => {
+    const ok = { correct: 1, wrong: 1 }
+    expect(
+      sanitizeStats(
+        JSON.parse(
+          '{"12x13":{"correct":1,"wrong":1},"13x12":{"correct":1,"wrong":1},"abc":{"correct":1,"wrong":1},"12x":{"correct":1,"wrong":1},"x12":{"correct":1,"wrong":1},"12x13x14":{"correct":1,"wrong":1},"-1x2":{"correct":1,"wrong":1},"__proto__":{"correct":1,"wrong":1}}',
+        ),
+      ),
+    ).toEqual({ '12x13': ok })
+  })
 })

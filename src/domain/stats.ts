@@ -33,11 +33,18 @@ export const recordPairResult = (
   }
 }
 
+/** pairKey が生成する正規形（a ≤ b の `AxB`）かどうか。 */
+const isCanonicalPairKey = (key: string): boolean => {
+  const m = /^(\d+)x(\d+)$/.exec(key)
+  return m !== null && Number(m[1]) <= Number(m[2])
+}
+
 /** 保存データから形の正しいエントリだけを取り出す（壊れた値は捨てる）。 */
 export const sanitizeStats = (value: unknown): PairStats => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return EMPTY_STATS
   const result: Record<string, PairStat> = {}
   for (const [key, stat] of Object.entries(value)) {
+    if (!isCanonicalPairKey(key)) continue
     if (typeof stat !== 'object' || stat === null) continue
     const { correct, wrong } = stat as Record<string, unknown>
     if (isNonNegativeInteger(correct) && isNonNegativeInteger(wrong)) {
