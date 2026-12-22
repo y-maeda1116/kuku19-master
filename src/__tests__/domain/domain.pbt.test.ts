@@ -1,7 +1,7 @@
 // プロパティベーステスト（fast-check）。
 // 別途の検証で確かめた性質を、実装そのものに対して繰り返し確かめる。
 import { describe, expect, it } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { MAX_RECENT, recordAnswer, type ScoreState } from '../../domain/scoring'
 import {
   pairKey,
